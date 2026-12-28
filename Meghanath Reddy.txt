@@ -1,0 +1,100 @@
+#include <stdio.h>
+#include <string.h>
+
+struct LoanRecord
+{
+    char borrowerName[35];
+    float principal;
+    float annualRate;
+    int months;
+    float totalInterest;
+    float monthlyPayment;
+};
+
+int main()
+{
+    struct LoanRecord loan[100];
+    int n, i, j, search, found;
+    float totalPayable, remaining;
+
+    printf("Enter number of loan records: ");
+    scanf("%d", &n);
+
+    for (i = 0; i < n; i++)
+    {
+        printf("\\nEnter borrower name: ");
+        scanf(" %[^\n]", loan[i].borrowerName);
+
+        printf("Enter principal amount: ");
+        scanf("%f", &loan[i].principal);
+
+        printf("Enter annual interest rate: ");
+        scanf("%f", &loan[i].annualRate);
+
+        printf("Enter number of months: ");
+        scanf("%d", &loan[i].months);
+
+        if (loan[i].principal <= 0 ||
+            loan[i].annualRate <= 0 ||
+            loan[i].months <= 0)
+        {
+            printf("Invalid loan details\\n");
+            return 0;
+        }
+
+        loan[i].totalInterest =
+            (loan[i].principal * loan[i].annualRate *
+            (loan[i].months / 12.0)) / 100.0;
+
+        totalPayable = loan[i].principal + loan[i].totalInterest;
+
+        loan[i].monthlyPayment = totalPayable / loan[i].months;
+    }
+
+    printf("\\nEnter borrower name to search: ");
+    char name[35];
+    scanf(" %[^\n]", name);
+
+    found = 0;
+
+    for (i = 0; i < n; i++)
+    {
+        if (strcmp(loan[i].borrowerName, name) == 0)
+        {
+            found = 1;
+
+            printf("\\nLoan Details\\n");
+            printf("Borrower Name: %s\\n", loan[i].borrowerName);
+            printf("Principal: %.2f\\n", loan[i].principal);
+            printf("Total Interest: %.2f\\n", loan[i].totalInterest);
+
+            totalPayable = loan[i].principal + loan[i].totalInterest;
+
+            printf("Total Payable: %.2f\\n", totalPayable);
+            printf("Monthly Payment: %.2f\\n", loan[i].monthlyPayment);
+
+            printf("\\nRepayment Schedule\\n");
+            printf("Month\\tInstallment\\tRemaining Balance\\n");
+
+            remaining = totalPayable;
+
+            for (j = 1; j <= loan[i].months; j++)
+            {
+                remaining = remaining - loan[i].monthlyPayment;
+
+                if (j == loan[i].months)
+                    remaining = 0;
+
+                printf("%d\\t%.2f\\t\\t%.2f\\n",
+                       j, loan[i].monthlyPayment, remaining);
+            }
+        }
+    }
+
+    if (found == 0)
+    {
+        printf("Borrower not found\\n");
+    }
+
+    return 0;
+}
